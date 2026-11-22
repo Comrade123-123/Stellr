@@ -6,6 +6,57 @@ import { CAMERA_PATH, scroll } from "@/lib/scroll";
 import { SECTIONS, TOOLS } from "@/lib/nav";
 import ScrambleText from "@/components/ui/ScrambleText";
 
+/** A small line drawing for each tool, by its path. */
+const GLYPH: Record<string, React.ReactNode> = {
+  "/cosmoscope": (
+    <>
+      <circle cx="12" cy="12" r="2.6" />
+      <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-20 12 12)" />
+      <circle cx="19.6" cy="9.4" r="1.1" fill="currentColor" />
+    </>
+  ),
+  "/orbit-watch": (
+    <>
+      <circle cx="12" cy="12" r="5" />
+      <path d="M3 15.5c3-6 15-10.5 18-7" />
+      <circle cx="20.2" cy="8" r="1.2" fill="currentColor" />
+    </>
+  ),
+  "/asteroid-sentinel": (
+    <>
+      <path d="M8 6.5l4.5-1.5 4 2.5 1 4.5-2.5 4-4.5 1-3.5-3-1-4.5z" />
+      <path d="M3 21l4-4M5.5 21L8 18.5" />
+    </>
+  ),
+  "/sky-events": (
+    <>
+      <rect x="4" y="5.5" width="16" height="14" rx="2" />
+      <path d="M4 9.5h16M8.5 3.5v4M15.5 3.5v4" />
+      <path d="M12 12.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  "/space-weather": (
+    <>
+      <circle cx="8" cy="12" r="3.4" />
+      <path d="M8 5v1.5M8 17.5V19M2.5 12H4M3.9 7.9l1 1M3.9 16.1l1-1" />
+      <path d="M13.5 9c2.5 0 4 1 7 1M13.5 12h7.5M13.5 15c2.5 0 4-1 7-1" />
+    </>
+  ),
+  "/exoplanet-lab": (
+    <>
+      <path d="M3 9.5h5l1.5 3 1.5-3h10" />
+      <path d="M3 16h18" opacity="0.45" />
+      <circle cx="9.5" cy="5" r="1.6" fill="currentColor" />
+    </>
+  ),
+  "/wobble": (
+    <>
+      <path d="M3 13c2-5 4-5 6 0s4 5 6 0 4-5 6 0" />
+      <circle cx="12" cy="6" r="1.4" fill="currentColor" />
+    </>
+  ),
+};
+
 /**
  * The landing page's header: the wordmark, a Tools menu reaching every tool, links to the
  * page's own sections, and the account. It stays on screen the whole way down, with a thin
@@ -73,13 +124,25 @@ export default function Header() {
   const live = TOOLS.filter((t) => t.group === "live");
   const research = TOOLS.filter((t) => t.group === "research");
 
-  const ToolLink = ({ t, onPick }: { t: (typeof TOOLS)[number]; onPick?: () => void }) => (
-    <a href={t.href} onClick={onPick} className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/[0.06]">
-      <span className="mt-1.5 block h-2 w-2 shrink-0 rounded-full" style={{ background: t.color, boxShadow: `0 0 10px ${t.color}` }} />
-      <span className="min-w-0">
-        <span className="flex items-center gap-2 text-[14px] text-ink">
+  const ToolLink = ({ t, onPick, big = false }: { t: (typeof TOOLS)[number]; onPick?: () => void; big?: boolean }) => (
+    <a
+      href={t.href}
+      onClick={onPick}
+      className={`group relative flex gap-3.5 rounded-xl border border-transparent transition-colors hover:border-ink/10 hover:bg-ink/[0.05] ${big ? "items-start p-4" : "items-center p-3"}`}
+    >
+      <span
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+        style={{ color: t.color, borderColor: `${t.color}40`, background: `radial-gradient(circle at 30% 25%, ${t.color}33, ${t.color}0d 70%)` }}
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          {GLYPH[t.href]}
+        </svg>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2 text-[14px] font-medium text-ink">
           {t.name}
           {t.note && <span className="rounded-full border border-ink/20 px-1.5 py-px font-mono text-[8px] tracking-[0.16em] text-ink/50">{t.note.toUpperCase()}</span>}
+          <span className="ml-auto -translate-x-1 text-ink/0 transition-all group-hover:translate-x-0 group-hover:text-ink/60">→</span>
         </span>
         <span className="mt-0.5 block text-[12px] leading-snug text-ink/50 group-hover:text-ink/65">{t.line}</span>
       </span>
@@ -122,23 +185,59 @@ export default function Header() {
               </svg>
             </button>
             {menu && (
-              <div className="absolute left-1/2 top-full mt-3 w-[640px] -translate-x-1/2 rounded-2xl border border-ink/10 bg-[#07080b]/95 p-3 shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-                <div className="grid grid-cols-[1.35fr_1fr] gap-3">
-                  <div>
-                    <p className="px-3 pb-1 pt-1 font-mono text-[9px] tracking-[0.24em] text-ink/40">LIVE TOOLS</p>
-                    {live.map((t) => (
-                      <ToolLink key={t.href} t={t} onPick={() => setMenu(false)} />
-                    ))}
-                  </div>
-                  <div className="flex flex-col rounded-xl bg-ink/[0.03] p-1">
-                    <p className="px-3 pb-1 pt-2 font-mono text-[9px] tracking-[0.24em] text-ink/40">RESEARCH</p>
-                    {research.map((t) => (
-                      <ToolLink key={t.href} t={t} onPick={() => setMenu(false)} />
-                    ))}
-                    <a href="#tools" onClick={() => setMenu(false)} className="mt-auto px-3 py-2.5 font-mono text-[10px] tracking-[0.2em] text-ink/50 transition-colors hover:text-gold">
-                      SEE THEM ALL ON THIS PAGE ↓
+              <div className="fixed left-1/2 top-[64px] w-[min(820px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-2xl border border-ink/10 bg-[#07080b]/95 shadow-[0_30px_90px_rgba(0,0,0,0.7)] backdrop-blur-2xl">
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
+                <div className="grid grid-cols-[1fr_270px]">
+                  <div className="p-3">
+                    <p className="px-3 pb-2 pt-2 font-mono text-[9px] tracking-[0.24em] text-ink/40">LIVE TOOLS · FREE, NO SIGN-UP</p>
+                    {/* Cosmoscope, the flagship, across the top; the other four beneath it. */}
+                    <a
+                      href={live[0].href}
+                      onClick={() => setMenu(false)}
+                      className="group relative mb-1 flex items-center gap-4 overflow-hidden rounded-xl border border-ink/10 p-4 transition-colors hover:border-gold/40"
+                      style={{ background: "radial-gradient(120% 140% at 100% 0%, rgba(201,164,106,0.16), rgba(201,164,106,0.02) 55%, transparent)" }}
+                    >
+                      <span aria-hidden className="pointer-events-none absolute -right-6 top-1/2 h-24 w-24 -translate-y-1/2 rounded-full border border-gold/20" />
+                      <span aria-hidden className="pointer-events-none absolute -right-14 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full border border-gold/10" />
+                      <span aria-hidden className="pointer-events-none absolute right-12 top-[30%] block h-2 w-2 rounded-full bg-gold shadow-[0_0_12px_#c9a46a]" />
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gold/40 bg-gold/10 text-gold">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          {GLYPH[live[0].href]}
+                        </svg>
+                      </span>
+                      <span className="relative min-w-0 pr-16">
+                        <span className="flex items-center gap-2 text-[15px] font-medium text-ink">
+                          {live[0].name}
+                          <span className="rounded-full bg-gold/15 px-1.5 py-px font-mono text-[8px] tracking-[0.16em] text-gold">FLAGSHIP</span>
+                        </span>
+                        <span className="mt-0.5 block text-[12px] text-ink/55">{live[0].line}: fly between them in 3D, at any moment.</span>
+                      </span>
+                      <span className="relative ml-auto pr-2 text-ink/40 transition-transform group-hover:translate-x-1 group-hover:text-gold">→</span>
                     </a>
+                    <div className="grid grid-cols-2 gap-1">
+                      {live.slice(1).map((t) => (
+                        <ToolLink key={t.href} t={t} onPick={() => setMenu(false)} />
+                      ))}
+                    </div>
                   </div>
+                  <div className="flex flex-col border-l border-ink/[0.08] bg-ink/[0.025] p-3">
+                    <p className="px-3 pb-2 pt-2 font-mono text-[9px] tracking-[0.24em] text-ink/40">RESEARCH</p>
+                    {research.map((t) => (
+                      <ToolLink key={t.href} t={t} big onPick={() => setMenu(false)} />
+                    ))}
+                    <p className="mx-3 mb-2 mt-auto border-t border-ink/[0.08] pt-3 text-[11px] leading-relaxed text-ink/40">
+                      Real TESS light curves, real methods. A signal found here is a lead to follow up, never a confirmed planet.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-4 border-t border-ink/[0.08] px-6 py-3">
+                  <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-ink/45">
+                    <span className="live-dot block h-1.5 w-1.5 rounded-full bg-gold" />
+                    LIVE DATA FROM NASA, NOAA AND TESS
+                  </p>
+                  <a href="#tools" onClick={() => setMenu(false)} className="font-mono text-[10px] tracking-[0.18em] text-ink/55 transition-colors hover:text-gold">
+                    TOUR THEM ON THIS PAGE ↓
+                  </a>
                 </div>
               </div>
             )}
